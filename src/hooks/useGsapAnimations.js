@@ -5,8 +5,8 @@
 //
 //  Targets your existing class names, so no JSX changes needed.
 //  "Reduce motion" users get a static site; touch screens skip
-//  the cursor + magnetic effects; the sideways project scroll is
-//  desktop only (phones get a swipe carousel from CSS).
+//  the cursor + magnetic effects.
+//  (Projects is a normal grid; phones get a swipe carousel from CSS.)
 // ============================================================
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -226,51 +226,12 @@ function expertise() {
 }
 
 // ---------- PROJECTS ----------
-function projects(cleanups, isDesktop) {
+// Normal scrolling grid: cards rise in one after another, nothing moves while you scroll.
+function projects() {
   const sec = one(".projects-section");
-  const cards = all(".projects-section .project-card");
-  if (!sec || !cards.length) return;
-  const track = one(".projects-track", sec);
-
-  if (isDesktop && track) {
-    sec.classList.add("is-horizontal");
-    cleanups.push(() => sec.classList.remove("is-horizontal"));
-
-    const last = cards[cards.length - 1];
-    const getShift = () => {
-      const x = gsap.getProperty(track, "x");
-      const trackLeft = track.getBoundingClientRect().left - x;
-      const lastRight = last.getBoundingClientRect().right - x;
-      return Math.max(0, lastRight - (window.innerWidth - trackLeft));
-    };
-
-    if (getShift() > 0) {
-      gsap.to(track, {
-        x: () => -getShift(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: sec,
-          start: "top top",
-          end: () => "+=" + getShift(),
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-    }
-  }
-
+  if (!sec) return;
   ghost(sec);
-  gsap.from(cards, {
-    y: 120,
-    autoAlpha: 0,
-    duration: 1.4,
-    ease: "expo.out",
-    stagger: 0.1,
-    clearProps: "transform,opacity,visibility",
-    scrollTrigger: { trigger: sec, start: "top 70%", once: true },
-  });
+  batchReveal(".projects-section .project-card", { y: 100 }, { duration: 1.3, stagger: 0.12 }, "top 90%");
 }
 
 // ---------- EXPERIENCE ----------
@@ -453,10 +414,9 @@ export default function useGsapAnimations() {
       {
         motion: "(prefers-reduced-motion: no-preference)",
         finePointer: "(hover: hover) and (pointer: fine)",
-        isDesktop: "(min-width: 992px)",
       },
       (ctx) => {
-        const { motion, finePointer, isDesktop } = ctx.conditions;
+        const { motion, finePointer } = ctx.conditions;
         if (!motion) return;
 
         const cleanups = [];
@@ -465,7 +425,7 @@ export default function useGsapAnimations() {
         hero();
         marquees(cleanups);
         expertise();
-        projects(cleanups, isDesktop);
+        projects();
         experience();
         contact();
         progressBar(cleanups);

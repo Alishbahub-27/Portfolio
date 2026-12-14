@@ -1,7 +1,7 @@
 @use "/src/assets/css/abstracts/mixins";
 
-// Desktop: section pins and the cards scroll sideways (GSAP adds .is-horizontal).
-// Tablet/phone: a swipeable snap carousel.
+// Desktop: staggered 3-column editorial grid (middle column sits lower).
+// Tablet: 2-column grid. Phone: swipe carousel (moves only when swiped).
 // The GSAP hook adds .projects-track to the row that holds the cards.
 
 .projects-section {
@@ -11,14 +11,6 @@
 
   &::before {
     content: "Selected Work";
-  }
-
-  &.is-horizontal {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: 110px 70px;
   }
 
   .projects-track {
@@ -137,6 +129,8 @@
 
       // editorial text link with growing underline
       .btn-view {
+        position: relative;
+        z-index: 3;
         align-self: flex-start;
         display: inline-flex;
         align-items: center;
@@ -168,21 +162,60 @@
   }
 }
 
-// ---------- Desktop horizontal scroll ----------
+// ---------- Desktop: staggered 3-column grid ----------
 @media (min-width: 992px) {
-  .projects-section.is-horizontal .projects-track {
-    flex-wrap: nowrap;
-    will-change: transform;
+  .projects-section .projects-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 28px;
+    margin: 0;
+    padding-bottom: 70px; // room for the lowered middle column
 
     > * {
-      flex: 0 0 min(440px, 34vw);
-      max-width: min(440px, 34vw);
+      flex: none;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    // middle column drops lower for an editorial rhythm
+    // (transform, so the cards next to it keep their natural height)
+    > :nth-child(3n + 2) {
+      transform: translateY(70px);
     }
   }
 }
 
-// ---------- Tablet / phone swipe carousel ----------
-@media (max-width: 991.98px) {
+// ---------- Tablet: 2-column grid ----------
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .projects-section .projects-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+    margin: 0;
+    padding-bottom: 50px;
+
+    > * {
+      flex: none;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    > :nth-child(even) {
+      transform: translateY(50px);
+    }
+  }
+
+  .projects-section .project-card:hover {
+    transform: none;
+  }
+}
+
+// ---------- Phone: swipe carousel ----------
+@media (max-width: 575.98px) {
   .projects-section {
     .projects-track {
       flex-wrap: nowrap;
@@ -196,25 +229,16 @@
       }
 
       > * {
-        flex: 0 0 70%;
-        max-width: 70%;
+        flex: 0 0 86%;
+        max-width: 86%;
         scroll-snap-align: start;
       }
     }
 
-    .project-card:hover {
-      transform: none;
-    }
-  }
-}
-
-@include mixins.responsive("sm-devices") {
-  .projects-section {
-    .projects-track > * {
-      flex-basis: 86%;
-      max-width: 86%;
-    }
     .project-card {
+      &:hover {
+        transform: none;
+      }
       .project-image {
         height: 210px;
       }
